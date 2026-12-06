@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-05 09:08:01 KST",
+  "generatedAt": "2026-12-06 09:08:09 KST",
   "source": "alchemy",
   "marketWeather": {
     "title": "Market Interpretation",
     "stablecoinWeather": "sample_full",
     "goldTokenWeather": "sample_full",
     "rwaWeather": "limited_data",
-    "gasWeather": "normal",
-    "todayPositioning": "금 토큰과 스테이블코인 양쪽에서 전송 표본이 확인됐습니다. 여러 자산군의 온체인 이동은 관찰되지만 조회 표본이 가득 찬 것만으로 시장 방향이나 수요 증가를 판단할 수는 없습니다.",
-    "signalRead": "금 토큰과 스테이블코인 양쪽에서 전송 표본이 확인됐습니다. 여러 자산군의 온체인 이동은 관찰되지만 조회 표본이 가득 찬 것만으로 시장 방향이나 수요 증가를 판단할 수는 없습니다.",
+    "gasWeather": "low",
+    "todayPositioning": "금 토큰과 스테이블코인 양쪽에서 전송 표본이 충분히 관찰되고 gas는 낮습니다. 온체인 이동을 실행하기 쉬운 환경이지만, KGLD activity는 quiet이므로 외부 유동성 신호가 KGLD 이동으로 이어졌다고 보기는 어렵습니다.",
+    "signalRead": "금 토큰과 스테이블코인 양쪽에서 전송 표본이 충분히 관찰되고 gas는 낮습니다. 온체인 이동을 실행하기 쉬운 환경이지만, KGLD activity는 quiet이므로 외부 유동성 신호가 KGLD 이동으로 이어졌다고 보기는 어렵습니다.",
     "contentAngle": "Gold as a quiet onchain asset",
     "confidence": "medium",
     "marketState": "observed",
-    "headline": "금 토큰과 스테이블코인 양쪽에서 전송 표본이 확인됐습니다. 여러 자산군의 온체인 이동은 관찰되지만 조회 표본이 가득 찬 것만으로 시장 방향이나 수요 증가를 판단할 수는 없습니다.",
-    "whatChanged": "gas low → normal",
-    "marketInterpretation": "금 토큰과 스테이블코인 양쪽에서 전송 표본이 확인됐습니다. 여러 자산군의 온체인 이동은 관찰되지만 조회 표본이 가득 찬 것만으로 시장 방향이나 수요 증가를 판단할 수는 없습니다.",
+    "headline": "금 토큰과 스테이블코인 양쪽에서 전송 표본이 충분히 관찰되고 gas는 낮습니다. 온체인 이동을 실행하기 쉬운 환경이지만, KGLD activity는 quiet이므로 외부 유동성 신호가 KGLD 이동으로 이어졌다고 보기는 어렵습니다.",
+    "whatChanged": "gas normal → low",
+    "marketInterpretation": "금 토큰과 스테이블코인 양쪽에서 전송 표본이 충분히 관찰되고 gas는 낮습니다. 온체인 이동을 실행하기 쉬운 환경이지만, KGLD activity는 quiet이므로 외부 유동성 신호가 KGLD 이동으로 이어졌다고 보기는 어렵습니다.",
     "kgldImpact": "외부 신호는 KGLD 컨트랙트 정상 여부를 바꾸지 않으며, 사업·포지셔닝 참고 정보로만 사용합니다.",
     "watchNext": [
       "금 토큰 대형 이동 후보",
@@ -26,22 +26,22 @@
     "title": "Content Opportunities",
     "contentMode": "editorial",
     "freshness": "none",
-    "selectedAngle": "Multichain",
-    "primaryAngle": "Multichain",
-    "contentAngle": "Multichain",
+    "selectedAngle": "Market Context",
+    "primaryAngle": "Market Context",
+    "contentAngle": "Market Context",
     "primarySource": {
       "title": "No new verified source today",
       "publisher": "Editorial",
-      "publishedAt": "2026-12-05 09:08:01 KST",
+      "publishedAt": "2026-12-06 09:08:09 KST",
       "url": "",
       "sourceType": "derived"
     },
     "previouslyUsed": false,
     "oneLineInsight": "오늘 신규 KGLD/ITCEN 관련 기사는 확인되지 않았습니다.",
-    "whyToday": "신규 검증 기사가 없어 최근 7일간 사용하지 않은 Multichain 주제를 선택했습니다.",
+    "whyToday": "신규 검증 기사가 없어 최근 7일간 사용하지 않은 Market Context 주제를 선택했습니다.",
     "usableFacts": [
       "신규 검증 기사 없음",
-      "Editorial angle: Multichain",
+      "Editorial angle: Market Context",
       "KGLD activity: quiet"
     ],
     "kgldMessage": "KGLD는 실물 금을 더 명확한 운영 맥락과 함께 온체인에서 설명하는 방식을 탐색합니다.",
@@ -116,7 +116,7 @@
     "evidence": [
       "Tokenized gold: sample_full sample signal",
       "Stablecoins: sample_full sample signal (USDC 10, USDT 10)",
-      "Gas condition: normal"
+      "Gas condition: low"
     ],
     "contentIdea": "RWA transparency over hype",
     "confidence": "medium",
@@ -131,7 +131,7 @@
         "usdtTransferCount": 10
       },
       "gas": {
-        "status": "normal"
+        "status": "low"
       },
       "rwaProtocols": {
         "status": "limited_data",
@@ -165,11 +165,11 @@
     "usedFallback": false,
     "errors": [],
     "rpcChecks": {
-      "gasPrice": "ok",
       "blockNumber": "ok",
+      "gasPrice": "ok",
       "KGLD": "ok",
-      "PAXG": "ok",
       "XAUT": "ok",
+      "PAXG": "ok",
       "USDT": "ok",
       "USDC": "ok"
     },
@@ -217,10 +217,10 @@
     "trendMood": "quiet",
     "kgldImplication": "거래 활성도보다 준비자산·상환·운영 투명성 메시지를 유지하기 좋은 구간입니다. 온체인 실행 비용이 비교적 안정적인 구간입니다.",
     "confidence": "high",
-    "whatChanged": "gas low → normal",
+    "whatChanged": "gas normal → low",
     "unchangedSignals": [],
     "notableChanges": [
-      "gas low → normal"
+      "gas normal → low"
     ],
     "nextTrigger": "외부 신호 상태 변화, 대형 이동 후보 또는 신규 뉴스가 확인될 때 상세 해석을 확장합니다.",
     "isCompact": false
@@ -240,7 +240,7 @@
     ],
     "primarySource": null,
     "detectedInsightCount": 0,
-    "lastGeneratedAt": "2026-12-05 09:08:01 KST",
+    "lastGeneratedAt": "2026-12-06 09:08:09 KST",
     "confidence": "medium"
   },
   "detectedInsights": [],
@@ -249,7 +249,7 @@
     "status": "normal",
     "headline": "오늘은 Issue/Redeem 잔액 대사를 우선 확인하고, 외부 메시지는 검증 가능한 준비자산·상환 절차에 한정하세요.",
     "operationsAction": "Issue/Redeem 잔액과 준비자산 대사 흐름을 계속 추적하세요.",
-    "marketingAction": "거래량보다 실물 기반 신뢰, 상환 가능성, 운영 투명성 메시지를 강조하세요. PAXG/XAUT 전송 샘플은 tokenized gold 카테고리 관찰 신호로만 참고하세요. 오늘의 콘텐츠 각도는 'Multichain'로 정리할 수 있습니다.",
+    "marketingAction": "거래량보다 실물 기반 신뢰, 상환 가능성, 운영 투명성 메시지를 강조하세요. PAXG/XAUT 전송 샘플은 tokenized gold 카테고리 관찰 신호로만 참고하세요. 오늘의 콘텐츠 각도는 'Market Context'로 정리할 수 있습니다.",
     "riskAction": "대형 이동이나 관리자성 이벤트가 없으면 추가 조치는 필요하지 않습니다.",
     "doNotDo": [
       "미확인 상장/거래소명 언급",
