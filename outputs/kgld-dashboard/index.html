@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>KGLD Daily Onchain Dashboard</title>
+  <title>KGLD Operations Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -22,31 +22,18 @@
         </div>
         <div>
           <p class="eyebrow">ONCHAIN OPERATIONS</p>
-          <h1>KGLD Daily Dashboard</h1>
+          <h1>KGLD Operations Dashboard</h1>
         </div>
       </div>
       <div class="header-meta">
-        <span class="live-dot"></span>
+        <span class="snapshot-dot"></span>
         <span id="updated-at"></span>
       </div>
     </header>
 
-    <div class="dashboard-purpose">
-      <strong>KGLD 온체인 운영 상태를 우선 모니터링하고, 금 토큰·RWA 시장과 관련 뉴스에서 파생되는 참고 인사이트를 함께 제공합니다.</strong>
-      <span>Primary: KGLD operations monitoring · Secondary: market and RWA intelligence</span>
-    </div>
-
-    <div class="layer-heading operations-layer">
-      <div>
-        <p class="eyebrow">PRIMARY · KGLD OPERATIONS</p>
-        <h2>KGLD Operations <span class="info-tip" tabindex="0" data-tooltip="KGLD 컨트랙트, 공급, Issue, Redeem, 관리자 이벤트와 최근 거래를 기반으로 현재 운영 상태를 판단합니다.">?</span></h2>
-      </div>
-      <p>KGLD는 지금 정상인가? 운영자가 오늘 확인할 것은 무엇인가?</p>
-    </div>
-
     <section class="hero panel">
       <div>
-        <div class="hero-label">KGLD Operations</div>
+        <div class="hero-label">Operations Brief</div>
         <div class="status-line">
           <span id="status-badge" class="status-badge"></span>
           <span class="network-pill">ETH MAINNET</span>
@@ -68,14 +55,14 @@
           <a id="redeem-link" target="_blank" rel="noreferrer">Redeem</a>
         </div>
         <div class="hero-actions">
-          <button type="button" data-scroll-target="supply-section">공급 분포 보기</button>
+          <button type="button" data-scroll-target="supply-section">자산 배분 보기</button>
           <button type="button" data-scroll-target="transaction-section">최근 거래 보기</button>
           <button type="button" id="copy-summary">요약 복사</button>
         </div>
       </div>
       <div class="hero-supply-card">
         <div class="supply-card-head">
-          <span>SUPPLY CUSTODY <span class="info-tip" tabindex="0" data-tooltip="KGLD 총공급량이 운영 컨트랙트, 보관 지갑, 외부 지갑에 어떻게 분포되어 있는지 보여줍니다.">?</span></span>
+          <span>SUPPLY CUSTODY <span class="info-tip" tabindex="0" data-tooltip="동일 블록의 주소별 잔액 및 총공급량을 비교합니다.">?</span></span>
           <strong id="hero-supply"></strong>
         </div>
         <div class="supply-meter" aria-hidden="true">
@@ -100,7 +87,7 @@
         <div class="section-heading compact">
           <div>
             <p class="eyebrow">DAILY OPERATIONS</p>
-            <h2>Today's Operations Brief <span class="info-tip" tabindex="0" data-tooltip="KGLD 자체 공급, Issue, Redeem, 위험과 최근 거래만을 바탕으로 오늘의 운영 확인사항을 요약합니다.">?</span></h2>
+            <h2>Operations Brief · 정기 점검 <span class="info-tip" tabindex="0" data-tooltip="KGLD 자체 공급, Issue, Redeem, 위험과 최근 거래만을 바탕으로 오늘의 운영 확인사항을 요약합니다.">?</span></h2>
           </div>
           <span id="today-action-status" class="action-status-pill">pending</span>
         </div>
@@ -112,19 +99,19 @@
       <div class="section-heading">
         <div>
           <p class="eyebrow">SNAPSHOT</p>
-          <h2>핵심 지표</h2>
+          <h2>Key Metrics</h2>
         </div>
         <span id="period-label" class="subtle-pill"></span>
       </div>
       <div id="kpi-grid" class="kpi-grid"></div>
     </section>
 
-    <section class="split-grid" id="supply-section">
+    <section class="section-stack" id="supply-section">
       <article class="panel allocation-card">
         <div class="section-heading compact">
           <div>
             <p class="eyebrow">SUPPLY</p>
-            <h2>공급 분포 <span class="info-tip" tabindex="0" data-tooltip="KGLD 총공급량이 운영 컨트랙트, 보관 지갑, 외부 지갑에 어떻게 분포되어 있는지 보여줍니다.">?</span></h2>
+            <h2>Asset Allocation <span class="info-tip" tabindex="0" data-tooltip="동일 블록의 주소별 잔액 및 총공급량을 비교합니다.">?</span></h2>
           </div>
           <span class="block-label" id="block-label"></span>
         </div>
@@ -138,16 +125,7 @@
           </div>
           <div id="balance-list" class="balance-list"></div>
         </div>
-      </article>
-
-      <article class="panel activity-card">
-        <div class="section-heading compact">
-          <div>
-            <p class="eyebrow">OPERATIONS</p>
-            <h2>컨트랙트 활동</h2>
-          </div>
-        </div>
-        <div id="activity-list" class="activity-list"></div>
+        <p id="allocation-check" class="section-note"></p>
       </article>
     </section>
 
@@ -156,12 +134,25 @@
         <div class="section-heading compact">
           <div>
             <p class="eyebrow">MONITOR</p>
-            <h2>위험 모니터</h2>
+            <h2>Risk &amp; Security Monitor</h2>
           </div>
         </div>
+        <p id="monitor-period" class="section-note"></p>
         <div id="risk-list" class="risk-list"></div>
       </article>
 
+    </section>
+
+    <section class="section-stack">
+      <article class="panel activity-card">
+        <div class="section-heading compact">
+          <div>
+            <p class="eyebrow">OPERATIONS</p>
+            <h2>Contract Activity &amp; Recent Transactions</h2>
+          </div>
+        </div>
+        <div id="activity-list" class="activity-list"></div>
+      </article>
     </section>
 
     <section class="panel transaction-panel" id="transaction-section">
@@ -175,55 +166,10 @@
       <div id="transaction-content"></div>
     </section>
 
-    <div class="layer-heading intelligence-layer">
-      <div>
-        <p class="eyebrow">SECONDARY · MARKET & RWA INTELLIGENCE</p>
-        <h2>Market & RWA Intelligence <span class="info-tip" tabindex="0" data-tooltip="금 토큰, 스테이블코인, RWA 시장과 관련 뉴스에서 확인되는 외부 신호를 해석합니다. KGLD 컨트랙트 위험 등급과는 별도입니다.">?</span></h2>
-      </div>
-      <p>외부 시장 데이터는 KGLD 컨트랙트 정상 여부가 아니라 사업·콘텐츠 의사결정을 위한 참고 정보입니다.</p>
-    </div>
-
-    <section class="narrative-lab">
-      <article class="panel market-weather-card market-intelligence-brief-card">
-        <div class="section-heading compact">
-          <div>
-            <p class="eyebrow">MARKET & RWA INTELLIGENCE</p>
-            <h2>Market Intelligence Brief <span class="info-tip" tabindex="0" data-tooltip="대형 이동, 비교 가능한 변화, 검증된 신규 자료처럼 의미 있는 외부 신호만 요약합니다.">?</span></h2>
-          </div>
-          <div class="narrative-controls">
-            <span id="narrative-cache-time" class="count-pill">Last generated: pending</span>
-            <button id="refresh-narrative" class="refresh-button" type="button">Reload Narrative</button>
-          </div>
-        </div>
-        <div id="market-weather-content"></div>
-      </article>
-
-      <div id="detected-insights" class="detected-insights" hidden></div>
-    </section>
-
-    <div class="layer-heading content-layer">
-      <div>
-        <p class="eyebrow">CONTENT OPPORTUNITIES</p>
-        <h2>Content Opportunities <span class="info-tip" tabindex="0" data-tooltip="신규 기사, 공식 자료, 온체인 신호를 바탕으로 오늘 활용할 수 있는 KGLD 콘텐츠 소재를 제안합니다.">?</span></h2>
-      </div>
-      <p>오늘 실제로 활용할 수 있는 메시지와 작성 도구를 제공합니다.</p>
-    </div>
-
-    <section class="content-desk-zone">
-      <article class="panel content-idea-card">
-        <div class="section-heading compact">
-          <div>
-            <p class="eyebrow">WRITING DESK</p>
-            <h2>Today's Content Opportunity</h2>
-          </div>
-        </div>
-        <div id="content-idea-content"></div>
-      </article>
-    </section>
-
-    <footer>
-      <span>Powered by Alchemy</span>
-      <span>운영 판단은 온체인 관찰 값과 사전 정의된 모니터링 규칙을 기준으로 표시됩니다.</span>
+    <footer class="panel sources-panel">
+      <h2>Data Sources / Contract Addresses / Last Updated</h2>
+      <p id="source-summary"></p>
+      <div class="contract-links" id="source-addresses"></div>
     </footer>
   </main>
 

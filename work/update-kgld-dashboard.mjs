@@ -268,20 +268,78 @@ async function getAssetTransfers(fromBlock, toBlock) {
   }
 }
 
-async function readChainData() {
-  const [latestHex, totalSupplyHex, issueBalanceHex, redeemBalanceHex] = await Promise.all([
-    rpc("eth_blockNumber", []),
-    rpc("eth_call", [{ to: TOKEN_ADDRESS, data: ERC20_TOTAL_SUPPLY }, "latest"]),
-    rpc("eth_call", [{ to: TOKEN_ADDRESS, data: encodeAddressCall(ERC20_BALANCE_OF, ISSUE_ADDRESS) }, "latest"]),
-    rpc("eth_call", [{ to: TOKEN_ADDRESS, data: encodeAddressCall(ERC20_BALANCE_OF, REDEEM_ADDRESS) }, "latest"])
-  ]);
+// Standard signatures are scanned conservatively until the deployed ABI is available.
+const SECURITY_TOPICS = {
+  paused: "0x62e78cea01bee320cd4e420270b5ea74000d11b0c9f74754ebdbfc544b05a258",
+  unpaused: "0x5db9ee0a495bf2e6ff9c91a7834c1ba4fdd244a5e8aa4e537bd38aeae4b073aa",
+  upgraded: "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b",
+  roleGranted: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d",
+  roleRevoked: "0xf6391f5c32d9c69d2a47ea670b442974b53935d1edc7fd64eb21e047a839171b",
+  adminChanged: "0x7e644d79422f17c01e4894b5f4f588d331ebfa28653d42ae832dc59e38c9798f",
+  ownershipTransferred: "0x8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0"
+};
+const IMPLEMENTATION_SLOT = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
 
+async function readSecurityData(fromBlock, toBlock, cutoffTimestamp, latestHex) {
+  const [pauseResult, proxyResult, logsResult] = await Promise.allSettled([
+    rpc("eth_call", [{ to: TOKEN_ADDRESS, data: "0x5c975abb" }, latestHex]),
+    rpc("eth_getStorageAt", [TOKEN_ADDRESS, IMPLEMENTATION_SLOT, latestHex]),
+    (async () => {
+      const logs = [];
+      for (let start = fromBlock; start <= toBlock; start += LOG_CHUNK_SIZE) {
+        const end = Math.min(toBlock, start + LOG_CHUNK_SIZE - 1);
+        const chunk = await rpc("eth_getLogs", [{
+          fromBlock: `0x${start.toString(16)}`,
+          toBlock: `0x${end.toString(16)}`,
+          address: TOKEN_ADDRESS,
+          topics: [Object.values(SECURITY_TOPICS)]
+        }]);
+        if (!Array.isArray(chunk)) throw new Error("Invalid security log response");
+        logs.push(...chunk);
+      }
+      const counts = Object.fromEntries(Object.keys(SECURITY_TOPICS).map((key) => [key, 0]));
+      const seen = new Set();
+      for (const log of logs) {
+        const id = `${log.transactionHash}:${log.logIndex}`;
+        if (seen.has(id)) continue;
+        seen.add(id);
+        const block = await getBlockByNumber(Number(hexToBigInt(log.blockNumber)));
+        if (Number(hexToBigInt(block.timestamp)) < cutoffTimestamp) continue;
+        const event = Object.keys(SECURITY_TOPICS).find((key) => SECURITY_TOPICS[key] === log.topics[0]);
+        if (event) counts[event]++;
+      }
+      return counts;
+    })()
+  ]);
+  const paused = pauseResult.status === "fulfilled" && /^0x0{63}[01]$/.test(pauseResult.value)
+    ? BigInt(pauseResult.value) === 1n : null;
+  const implementationSlotPresent = proxyResult.status === "fulfilled" && /^0x[0-9a-f]{64}$/i.test(proxyResult.value)
+    ? BigInt(proxyResult.value) !== 0n : null;
+  return { paused, implementationSlotPresent, standardEventCounts: logsResult.status === "fulfilled" ? logsResult.value : null };
+}
+
+async function readChainData() {
+  const latestHex = await rpc("eth_blockNumber", []);
   const latestBlock = Number(hexToBigInt(latestHex));
+  const [totalSupplyHex, issueBalanceHex, redeemBalanceHex] = await Promise.all([
+    rpc("eth_call", [{ to: TOKEN_ADDRESS, data: ERC20_TOTAL_SUPPLY }, latestHex]),
+    rpc("eth_call", [{ to: TOKEN_ADDRESS, data: encodeAddressCall(ERC20_BALANCE_OF, ISSUE_ADDRESS) }, latestHex]),
+    rpc("eth_call", [{ to: TOKEN_ADDRESS, data: encodeAddressCall(ERC20_BALANCE_OF, REDEEM_ADDRESS) }, latestHex])
+  ]);
   const latestBlockData = await getBlockByNumber(latestBlock);
   const latestTimestamp = Number(hexToBigInt(latestBlockData.timestamp));
   const cutoffTimestamp = latestTimestamp - 24 * 60 * 60;
   const startBlock = Math.max(0, latestBlock - APPROX_24H_BLOCKS);
   const transferLookup = await getAssetTransfers(startBlock, latestBlock);
+  const firstBlock = await getBlockByNumber(startBlock);
+  const coversPeriod = Number(hexToBigInt(firstBlock.timestamp)) <= cutoffTimestamp;
+  const security = await readSecurityData(startBlock, latestBlock, cutoffTimestamp, latestHex);
+  if (!coversPeriod) security.standardEventCounts = null;
+  const transferVerified = transferLookup.source !== "unavailable" && coversPeriod
+    && transferLookup.transfers.every((transfer) => {
+      const timestamp = Date.parse(transfer.metadata?.blockTimestamp);
+      return Number.isFinite(timestamp) && transfer.rawContract?.value != null;
+    });
   const transfers = transferLookup.transfers
     .filter((transfer) => {
       if (!transfer.metadata?.blockTimestamp) return true;
@@ -291,6 +349,9 @@ async function readChainData() {
   const totalSupply = hexToBigInt(totalSupplyHex);
   const issueBalance = hexToBigInt(issueBalanceHex);
   const redeemBalance = hexToBigInt(redeemBalanceHex);
+  if (ISSUE_ADDRESS.toLowerCase() === REDEEM_ADDRESS.toLowerCase() || issueBalance + redeemBalance > totalSupply) {
+    throw new Error("Asset allocation reconciliation failed");
+  }
   const circulatingBalance = totalSupply - issueBalance - redeemBalance;
 
   const transactions = [];
@@ -332,6 +393,10 @@ async function readChainData() {
 
   return {
     latestBlock,
+    blockTime: new Date(latestTimestamp * 1000).toISOString(),
+    periodStart: new Date(cutoffTimestamp * 1000).toISOString(),
+    transferVerified,
+    security,
     updatedAt: asKstString(new Date()),
     totalSupply,
     issueBalance,
@@ -357,10 +422,12 @@ async function readChainData() {
 }
 
 function buildStatus(data) {
-  const facts = [
-    `최근 24시간 KGLD Transfer ${data.transferCount}건`,
-    `발행 ${formatToken(data.minted)} KGLD, 소각 ${formatToken(data.burned)} KGLD`
-  ];
+  const facts = data.transferLookup?.degraded
+    ? ["최근 24시간 KGLD Transfer 및 발행·소각 미확정"]
+    : [
+      `최근 24시간 KGLD Transfer ${data.transferCount}건`,
+      `발행 ${formatToken(data.minted)} KGLD, 소각 ${formatToken(data.burned)} KGLD`
+    ];
   const inferences = [];
   let status = "정상";
   let statusLevel = "normal";
@@ -414,6 +481,23 @@ function buildDashboardData(data) {
     period: "최근 24시간",
     network: "Ethereum Mainnet",
     latestBlock: data.latestBlock,
+    allocation: {
+      verified: true,
+      total: formatToken(data.totalSupply, 18),
+      issue: formatToken(data.issueBalance, 18),
+      redeem: formatToken(data.redeemBalance, 18),
+      unclassified: formatToken(data.circulatingBalance, 18)
+    },
+    monitor: {
+      blockTime: data.blockTime,
+      periodStart: data.periodStart,
+      transferVerified: data.transferVerified,
+      transferSource: data.transferLookup.source,
+      minted: data.transferVerified ? formatToken(data.minted, 18) : null,
+      burned: data.transferVerified ? formatToken(data.burned, 18) : null,
+      transferCount: data.transferVerified ? data.transferCount : null,
+      security: data.security
+    },
     status,
     statusLevel,
     statusMessage,
@@ -500,7 +584,10 @@ function buildRateLimitedDashboardData(existing, error) {
   const actions = Array.isArray(existing.actions) ? existing.actions : [];
   return {
     ...existing,
-    updatedAt: asKstString(new Date()),
+    // Preserve the original data timestamp when a refresh fails.
+    refreshFailedAt: asKstString(new Date()),
+    allocation: existing.allocation ? { ...existing.allocation, verified: false } : undefined,
+    monitor: { ...existing.monitor, transferVerified: false, security: null, refreshFailed: true },
     status: "데이터 제한",
     statusLevel: "watch",
     statusMessage: "관찰 사실: Alchemy rate limit으로 최신 온체인 조회가 제한되었습니다. 추정: 기존 대시보드 값을 유지하고 다음 실행에서 자동 재조회합니다.",
@@ -508,7 +595,7 @@ function buildRateLimitedDashboardData(existing, error) {
       {
         level: "WATCH",
         title: "Alchemy 조회 제한",
-        detail: `관찰 사실: RPC rate limit으로 최신 조회가 실패했습니다. 기존 값을 유지합니다. error=${String(error.message || error).slice(0, 240)}`
+        detail: "관찰 사실: RPC rate limit으로 최신 조회가 실패했습니다. 기존 값을 유지합니다."
       },
       ...risks.filter((risk) => risk.title !== "Alchemy 조회 제한")
     ],
