@@ -1,8 +1,29 @@
 window.KGLD_DASHBOARD_DATA = {
-  "updatedAt": "2026-12-23 09:07:43 KST",
+  "updatedAt": "2026-12-23 14:15:05 KST",
   "period": "최근 24시간",
   "network": "Ethereum Mainnet",
-  "latestBlock": 26689423,
+  "latestBlock": 26690943,
+  "allocation": {
+    "verified": true,
+    "total": "1211.67492435",
+    "issue": "0.00363476",
+    "redeem": "0.50082762",
+    "unclassified": "1211.17046197"
+  },
+  "monitor": {
+    "blockTime": "2026-12-23T05:14:59.000Z",
+    "periodStart": "2026-12-22T05:14:59.000Z",
+    "transferVerified": true,
+    "transferSource": "alchemy_getAssetTransfers",
+    "minted": "0",
+    "burned": "0",
+    "transferCount": 0,
+    "security": {
+      "paused": false,
+      "implementationSlotPresent": true,
+      "standardEventCounts": null
+    }
+  },
   "status": "정상",
   "statusLevel": "normal",
   "statusMessage": "관찰 사실: 최근 24시간 KGLD Transfer 0건. 발행 0 KGLD, 소각 0 KGLD. Issue 및 Redeem 관련 신규 이동 없음. 추정: Issue 잔액은 발행 자산 보관 및 배포 대기 물량을 포함할 수 있습니다.",
