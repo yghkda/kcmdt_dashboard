@@ -1,8 +1,8 @@
 window.KGLD_DASHBOARD_DATA = {
-  "updatedAt": "2026-12-25 09:07:54 KST",
+  "updatedAt": "2026-12-26 09:08:04 KST",
   "period": "최근 24시간",
   "network": "Ethereum Mainnet",
-  "latestBlock": 26703707,
+  "latestBlock": 26710846,
   "allocation": {
     "verified": true,
     "total": "1211.67492435",
@@ -11,8 +11,8 @@ window.KGLD_DASHBOARD_DATA = {
     "unclassified": "1211.17046197"
   },
   "monitor": {
-    "blockTime": "2026-12-25T00:07:47.000Z",
-    "periodStart": "2026-12-24T00:07:47.000Z",
+    "blockTime": "2026-12-26T00:07:59.000Z",
+    "periodStart": "2026-12-25T00:07:59.000Z",
     "transferVerified": true,
     "transferSource": "alchemy_getAssetTransfers",
     "minted": "0",
